@@ -129,7 +129,7 @@ Folder `web/` berisi versi statis (HTML + CSS + JavaScript) dengan tampilan dan 
   sama seperti `src/algorithms.py`. Running time diukur langsung di browser pengunjung (`performance.now`,
   median 5 putaran; tiap putaran minimal 5 ms karena timer browser sengaja dibuat kasar).
 - Bila rekursi lebih dalam dari stack browser, waktunya ditandai "Stack habis" (bukti biaya ruang O(n) rekursi).
-  Di Chrome, rekursi sampai n = 10.000 berhasil.
+  Sudah dicoba di Chrome, Edge 159, dan Firefox 162: uji skala 1–10.000 berhasil semua, termasuk rekursi n = 10.000.
 - Data skuad FIFA dan hasil uji Python ada di `web/data/fifa17.json`, dibuat oleh `python scripts/export_web.py`.
 
 Cara upload: salin isi folder `web/` (`index.html`, `css/`, `js/`, `data/`) ke `public_html` atau subfolder-nya

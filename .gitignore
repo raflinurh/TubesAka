@@ -5,3 +5,9 @@ __pycache__/
 *.zip
 kaggle.json
 .superpowers/
+.streamlit/secrets.toml
+.env
+node_modules/
+.vscode/
+Thumbs.db
+desktop.ini

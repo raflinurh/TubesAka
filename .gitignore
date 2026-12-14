@@ -4,11 +4,9 @@ __pycache__/
 .venv/
 *.zip
 kaggle.json
-.superpowers/
 .streamlit/secrets.toml
 .env
 node_modules/
 .vscode/
 Thumbs.db
 desktop.ini
-docs/superpowers/

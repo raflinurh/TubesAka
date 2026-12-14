@@ -8,6 +8,7 @@ from src.benchmark import (
     SCALE_SIZES,
     make_row,
     number_for,
+    plot_results,
     run_benchmark,
     squad_benchmark_sizes,
 )
@@ -65,3 +66,25 @@ def test_run_benchmark_single_algorithm():
 
 def test_ratio_zero_safe():
     assert math.isnan(make_row(11, (1.0, 10), (0.0, 10))["ratio"])
+
+
+def test_grafik_png_merah_hitam_dengan_penanda_berbeda(tmp_path, monkeypatch):
+    import matplotlib
+    matplotlib.use("Agg")
+    from matplotlib.colors import to_hex
+    from matplotlib.figure import Figure
+
+    tertangkap = {}
+    asli = Figure.savefig
+
+    def tangkap(self, *a, **k):
+        tertangkap["fig"] = self
+        return asli(self, *a, **k)
+
+    monkeypatch.setattr(Figure, "savefig", tangkap)
+    plot_results(run_benchmark([20, 30]), "squad", "FIFA17", tmp_path, loglog=False)
+    garis = {l.get_label(): l for l in tertangkap["fig"].axes[0].get_lines()}
+    assert to_hex(garis["Faktorial Iteratif"].get_color()) == "#0b0b0b"
+    assert to_hex(garis["Faktorial Rekursif"].get_color()) == "#e3001b"
+    assert garis["Faktorial Iteratif"].get_marker() == "s"
+    assert garis["Faktorial Rekursif"].get_marker() == "o"

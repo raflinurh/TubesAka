@@ -32,7 +32,9 @@ CSV_COLUMNS = [
 ]
 ALGORITHMS = {"iterative": factorial_iterative, "recursive": factorial_recursive}
 LABELS = {"iterative": "Faktorial Iteratif", "recursive": "Faktorial Rekursif"}
-COLORS = {"iterative": "#257de0", "recursive": "#f47230", "theory": "#666666"}
+# Sama dengan aplikasi: iteratif hitam berpenanda kotak, rekursif merah berpenanda bulat.
+COLORS = {"iterative": "#0b0b0b", "recursive": "#e3001b", "theory": "#666666"}
+MARKERS = {"iterative": "s", "recursive": "o"}
 SET_TITLES = {"squad": "ukuran skuad di data FIFA", "scale": "uji skala (1 sampai 10000 pemain)"}
 
 
@@ -109,7 +111,7 @@ def plot_results(df: pd.DataFrame, set_name: str, edition: str, out_dir: Path, l
 
     fig, ax = plt.subplots(figsize=(8, 5))
     for nama in ALGORITHMS:
-        ax.plot(df["n"], df[f"{nama}_ms"], marker="o", markersize=5, linewidth=2,
+        ax.plot(df["n"], df[f"{nama}_ms"], marker=MARKERS[nama], markersize=5, linewidth=2,
                 color=COLORS[nama], label=LABELS[nama])
     if loglog:
         ax.set_xscale("log")

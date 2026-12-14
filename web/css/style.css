@@ -135,10 +135,24 @@ code { font-size: 0.95em; }
 
 .noscript { position: relative; z-index: 1; text-align: center; padding: 24px; }
 
+/* Teks biasa yang berada langsung di atas bidang merah/putih latar diberi alas hitam agar tetap terbaca. */
+.sumber, .bagian-tabel > .catatan { align-self: flex-start; background: var(--hitam); padding: 4px 10px; }
+.opsi-grafik { background: var(--hitam); padding: 12px 16px; }
+
 @media (max-width: 720px) {
-  .wadah { padding: 24px 16px; } .wadah-bawah { padding: 0 16px 40px; }
-  .panel { max-width: none; }
-  .pita section { padding: 28px 20px 22px; }
+  .wadah { padding: 24px 16px; gap: 22px; } .wadah-bawah { padding: 0 16px 40px; }
+  /* Di HP judul tampil lebih dulu, baru panel pengaturan, lalu hasil. */
+  .kanan { display: contents; }
+  .kanan > *, .panel { flex: 1 1 100%; min-width: 0; order: 2; }
+  .kanan > .kepala { order: 0; }
+  .panel { max-width: none; order: 1; }
+  /* Label pita ikut alur agar tidak menimpa angka saat teksnya dua baris. */
+  .pita { display: flex; flex-direction: column; }
+  .pita .label-pita { position: relative; top: auto; left: auto; order: -1; align-self: flex-start; margin: 0 0 -14px 14px; z-index: 1; }
+  .pita section { padding: 30px 20px 22px; }
+  /* Grafik tidak diperkecil sampai teks sumbunya tak terbaca; geser ke samping bila perlu. */
+  .isi-grafik { overflow-x: auto; }
+  .isi-grafik svg { min-width: 600px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .anim .draw { animation: none; stroke-dashoffset: 0; }

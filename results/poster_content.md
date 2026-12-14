@@ -123,6 +123,5 @@ Jumlah perkalian kedua versi selalu sama (terverifikasi di benchmark), sehingga 
 1. Cormen, T. H., Leiserson, C. E., Rivest, R. L., & Stein, C. *Introduction to Algorithms* (3rd ed.). MIT Press, 2009.
 2. BryanB. *FIFA23 OFFICIAL DATASET* (FIFA Player Stats Database). Kaggle. https://www.kaggle.com/datasets/bryanb/fifa-player-stats-database (lisensi CC0: Public Domain).
 3. Python Software Foundation. *Python 3 Documentation*. https://docs.python.org/3/
-4. Streamlit. *Streamlit Documentation*. https://docs.streamlit.io/
 
 Grafik untuk poster: `results/runtime_squad.png`, `results/runtime_scale.png`, `results/runtime_scale_loglog.png` (300 dpi).

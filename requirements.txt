@@ -1,5 +1,4 @@
 pandas==2.3.3
 matplotlib==3.10.9
-streamlit==1.65.0
 pytest==9.2.0
 kaggle==1.7.4.5

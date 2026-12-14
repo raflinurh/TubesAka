@@ -161,18 +161,15 @@ Pembahasan lengkapnya ada di [`results/poster_content.md`](results/poster_conten
    Agar n = 10.000 bisa dihitung, batas itu dinaikkan dan perhitungan dijalankan di thread dengan stack 64 MB.
    Iteratif tidak punya batas ini.
 
-## Versi Streamlit (dijalankan di komputer sendiri)
+## Kebutuhan untuk menjalankan kode Python
 
-Selain versi web, ada versi Streamlit (`app.py`) dengan tampilan dan fitur yang sama.
-Versi ini butuh Python yang terus berjalan, jadi tidak bisa dipasang di shared hosting.
+Kode Python dipakai untuk membersihkan data, mengukur waktu, dan membuat data untuk web.
+Butuh Python 3.10 atau lebih baru. Versi paket dikunci di `requirements.txt`: pandas 2.3.3, matplotlib 3.10.9,
+pytest 9.2.0, kaggle 1.7.4.5.
 
 ```bash
 pip install -r requirements.txt
-streamlit run app.py
 ```
-
-Butuh Python 3.10 atau lebih baru. Versi paket dikunci di `requirements.txt`: pandas 2.3.3, matplotlib 3.10.9,
-streamlit 1.65.0, pytest 9.2.0, kaggle 1.7.4.5.
 
 ## Untuk pengembang
 
@@ -194,11 +191,9 @@ Struktur folder:
 
 ```
 web/                    aplikasi web untuk hosting (HTML, CSS, JS, data JSON)
-app.py                  versi Streamlit
 src/algorithms.py       faktorial iteratif & rekursif, P(n, 11)
 src/benchmark.py        pengukuran waktu hitung + grafik
 src/preprocess.py       pembersihan dataset
-src/tampilan.py         tampilan versi Streamlit
 scripts/run_benchmark.py
 scripts/export_web.py   ekspor data + hasil uji ke web/data/
 scripts/inspect_raw.py  memeriksa file mentah

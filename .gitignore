@@ -4,7 +4,6 @@ __pycache__/
 .venv/
 *.zip
 kaggle.json
-.streamlit/secrets.toml
 .env
 node_modules/
 .vscode/

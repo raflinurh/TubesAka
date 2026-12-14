@@ -7,7 +7,7 @@ Tugas Besar Analisis Kompleksitas Algoritma (AKA).
 - Muhamad Rafi Alfiansyah - 109082500191
 - Fikri Luqman Muktabar - 109082500103
 
-**Coba aplikasinya:** [placeholder: link versi web di hosting]
+**Coba aplikasinya:** [\[placeholder: link versi web di hosting\]](https://tubesaka.raflinhd.xyz/)
 
 ## Isi proyek ini
 

@@ -158,10 +158,14 @@ def main() -> None:
 
                 hasil_df = run_benchmark(sizes, algorithms=algoritma, progress=maju)
                 bar.empty()
-        st.session_state.hasil = {"n": n, "klub": klub, "df": hasil_df, "algoritma": algoritma, "nomor": nomor}
+        st.session_state.hasil = {"edisi": edition, "n": n, "klub": klub, "df": hasil_df,
+                                  "algoritma": algoritma, "nomor": nomor}
 
     with kanan:
-        tampilkan_hasil(st.session_state.get("hasil"), df, mode)
+        hasil = st.session_state.get("hasil")
+        if hasil and hasil.get("edisi") != edition:
+            hasil = None  # hasil dari edisi lain tidak berlaku untuk data yang sedang dipilih
+        tampilkan_hasil(hasil, df, mode)
 
     with st.expander("Lihat contoh data (20 pemain pertama)"):
         st.dataframe(df.head(20), width="stretch")
@@ -194,6 +198,10 @@ def tampilkan_hasil(hasil: dict | None, df: pd.DataFrame, mode: str) -> None:
 
     if hasil_df is None:
         pemain_klub(df, klub)
+        return
+
+    if hasil_df.empty:
+        st.warning("Tidak ada ukuran skuad yang bisa diukur (semua skuad kurang dari 11 pemain).")
         return
 
     # ---- Ringkasan waktu pada n terbesar ----

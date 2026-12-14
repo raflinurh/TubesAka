@@ -313,6 +313,8 @@ def grafik_balap(df: pd.DataFrame, algoritma: tuple[str, ...], acuan: bool = Tru
     dibawa motor balap; motor menghilang setelah sampai ujung kanan.
     `berlipat` memakai sumbu berskala log (10, 100, 1000, ...).
     """
+    if df.empty:
+        return grafik_kosong()
     ns = [int(n) for n in df["n"]]
     seri = {nama: [float(v) for v in df[f"{nama}_ms"]] for nama in algoritma}
     konst = {nama: seri[nama][-1] / ns[-1] for nama in algoritma}  # c pada garis acuan c·n

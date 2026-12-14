@@ -78,7 +78,7 @@ kasus terburuk yang diuji n = 10.000 (19.987 perkalian, rekursi sedalam 10.000).
 
 ## Instalasi dan menjalankan
 
-Python 3.10+. Versi paket yang dipakai saat pengembangan: pandas 2.3.3, matplotlib 3.10.9,
+Python 3.10+. Versi paket dikunci di `requirements.txt`, sama dengan yang dipakai saat pengembangan: pandas 2.3.3, matplotlib 3.10.9,
 streamlit 1.65.0, pytest 9.2.0, kaggle 1.7.4.5.
 
 ```bash

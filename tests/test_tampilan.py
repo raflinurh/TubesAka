@@ -116,3 +116,9 @@ def test_sumbu_y_berlipat_label_ringkas_dan_tidak_rapat():
     label = re.findall(r'text-anchor="end">([^<]+)<', html)
     assert len(label) <= 9
     assert not any(re.search(r",\d*0$", t) for t in label)
+
+
+def test_grafik_tanpa_data_menjadi_grafik_kosong():
+    kosong = pd.DataFrame(columns=["n", "iterative_ms", "recursive_ms", "ratio",
+                                   "iterative_multiplications", "recursive_multiplications"])
+    assert "TEKAN HITUNG UNTUK MULAI" in grafik_balap(kosong, ("iterative", "recursive"))

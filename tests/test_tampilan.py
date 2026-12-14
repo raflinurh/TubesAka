@@ -99,3 +99,10 @@ def test_tabel_menyembunyikan_kolom_algoritma_yang_tidak_dijalankan():
 def test_label_sumbu_y_tanpa_nol_berlebih():
     html = grafik_balap(_df([18, 25, 33]), ("iterative",), acuan=False)  # maks 0,033 ms
     assert ">0,01<" in html and ">0,010<" not in html
+
+
+def test_label_sumbu_x_tidak_bertumpuk_pada_skala_lebar():
+    html = grafik_balap(_df([1, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10_000]), ("iterative",))
+    xs = [float(x) for x in re.findall(r'<text x="([\d.]+)" y="27\d" fill="#3d3d3d" font-size="12" text-anchor="middle">', html)]
+    assert ">10000<" in html
+    assert all(b - a >= 36 for a, b in zip(xs, xs[1:]))

@@ -5,6 +5,7 @@ import pandas as pd
 
 from src.benchmark import (
     CSV_COLUMNS,
+    SCALE_SIZES,
     make_row,
     number_for,
     run_benchmark,
@@ -15,6 +16,28 @@ from src.benchmark import (
 def test_number_for():
     assert number_for(100) == 2000
     assert number_for(101) == 200
+    assert number_for(1000) == 200
+    assert number_for(2000) == 20
+    assert number_for(5000) == 5
+    assert number_for(10_000) == 3
+
+
+def test_scale_sizes_1_sampai_10000():
+    assert SCALE_SIZES[0] == 1 and SCALE_SIZES[-1] == 10_000
+    assert 10 in SCALE_SIZES  # n < 11: kasus terbaik, langsung 0
+    assert SCALE_SIZES == sorted(SCALE_SIZES)
+
+
+def test_run_benchmark_kasus_terbaik_tanpa_perkalian():
+    df = run_benchmark([1, 10])
+    assert list(df["iterative_multiplications"]) == [0, 0]
+    assert df[["iterative_ms", "recursive_ms"]].notna().all().all()
+
+
+def test_run_benchmark_rekursif_n_10000():
+    df = run_benchmark([10_000], algorithms=("recursive",))
+    assert df["recursive_multiplications"].iloc[0] == 9_999 + 9_988
+    assert df["recursive_ms"].iloc[0] > 0
 
 
 def test_squad_benchmark_sizes():

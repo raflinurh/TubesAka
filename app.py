@@ -8,7 +8,9 @@ import pandas as pd
 import streamlit as st
 
 from src import tampilan as ui
-from src.algorithms import K, factorial_iterative, factorial_recursive, lineup_permutations
+from src.algorithms import (
+    K, N_MAKS, dengan_stack_besar, factorial_iterative, factorial_recursive, lineup_permutations,
+)
 from src.benchmark import SCALE_SIZES, run_benchmark, squad_benchmark_sizes
 from src.preprocess import available_editions, load_players, squad_sizes
 
@@ -63,6 +65,14 @@ Aplikasi ini menghitung faktorial dengan dua cara lalu membandingkan kecepatanny
 - **Rekursif**: fungsi yang memanggil dirinya sendiri, n! = n × (n−1)!.
 
 Menurut teori, waktu kedua cara naik sebanding dengan jumlah pemain. Ini ditulis **O(n)**.
+
+**Kasus terbaik dan terburuk.** Untuk satu nilai n, faktorial selalu melakukan perkalian yang sama
+banyak, apa pun isi datanya. Jadi kasus terbaik, rata-rata, dan terburuk sama-sama **Θ(n)**,
+baik iteratif maupun rekursif. Bedanya hanya pada jumlah pemain:
+- Kasus terbaik: skuad kurang dari {K} pemain. Hasilnya langsung 0 tanpa perkalian (**Θ(1)**).
+- n = {K}: 11! / 0! butuh 10 perkalian.
+- Kasus terburuk yang diuji: n = {format_angka(N_MAKS)}, butuh 9.999 + 9.988 = 19.987 perkalian.
+  Versi rekursif memanggil dirinya sendiri sampai {format_angka(N_MAKS)} kali bertumpuk, sehingga butuh memori stack paling banyak.
 """
         )
 
@@ -109,15 +119,16 @@ def main() -> None:
                 )
                 n = int(skuad[klub])
             else:
-                n = int(st.number_input("Jumlah pemain (n)", min_value=0, max_value=1000, value=25, step=1))
+                n = int(st.number_input("Jumlah pemain (n)", min_value=0, max_value=N_MAKS, value=25, step=1))
             sizes = ukuran_sapu(n)
             st.caption(f"Untuk grafik, waktu juga diukur pada skuad berisi {sizes} pemain.")
         else:
             set_pilihan = st.segmented_control(
-                "Ukuran skuad yang diukur", ["FIFA", "Besar"], default="FIFA", required=True,
-                help="FIFA: semua ukuran skuad yang ada di data. Besar: 100 sampai 1000 pemain. "
-                     "Skuad asli hanya berisi puluhan pemain, jadi waktunya sangat kecil. "
-                     "Ukuran besar dipakai agar pola kenaikan waktu lebih mudah terlihat.",
+                "Ukuran skuad yang diukur", ["FIFA", "Skala"], default="FIFA", required=True,
+                help="FIFA: semua ukuran skuad yang ada di data. Skala: 1 sampai 10.000 pemain, "
+                     "dari kasus terbaik (kurang dari 11 pemain, langsung 0) sampai kasus terburuk "
+                     "yang diuji. Skuad asli hanya berisi puluhan pemain, jadi waktunya sangat kecil; "
+                     "rentang lebar membuat pola kenaikan waktu lebih mudah terlihat.",
             )
             sizes = squad_benchmark_sizes(df) if set_pilihan == "FIFA" else SCALE_SIZES
             st.caption(f"Jumlah pemain yang diukur: {sizes}")
@@ -174,7 +185,7 @@ def tampilkan_hasil(hasil: dict | None, df: pd.DataFrame, mode: str) -> None:
                                            "jadi tidak bisa membentuk starting lineup."))
         else:
             # Kedua cara selalu memberi angka yang sama; yang dibandingkan hanya kecepatannya.
-            nilai, perkalian = lineup_permutations(n, FAKTORIAL[alg[0]])
+            nilai, perkalian = dengan_stack_besar(lineup_permutations, n, FAKTORIAL[alg[0]])
             keterangan = (f"cara berbeda untuk menurunkan {K} pemain, dihitung dari {n}! / {n - K}! "
                           f"dengan {perkalian} kali perkalian.")
             if len(alg) > 1:

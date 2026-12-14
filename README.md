@@ -71,6 +71,11 @@ T(n) = T(n − 1) + c, T(1) = c → T(n) = cn → **Θ(n)** waktu. Kedalaman rek
 **Starting lineup:** P(n, 11) memanggil faktorial dua kali (n! dan (n − 11)!), total (n − 1) + (n − 12)
 perkalian untuk n ≥ 12 → tetap **Θ(n)**.
 
+**Kasus terbaik dan terburuk:** untuk satu nilai n, faktorial selalu melakukan perkalian yang sama banyak,
+tidak bergantung isi atau urutan data, jadi kasus terbaik = rata-rata = terburuk = **Θ(n)** untuk kedua versi.
+Di seluruh rentang input: kasus terbaik n < 11 (langsung 0, tanpa perkalian, **Θ(1)**); n = 11 butuh 10 perkalian;
+kasus terburuk yang diuji n = 10.000 (19.987 perkalian, rekursi sedalam 10.000).
+
 ## Instalasi dan menjalankan
 
 Python 3.10+. Versi paket yang dipakai saat pengembangan: pandas 2.3.3, matplotlib 3.10.9,
@@ -95,22 +100,23 @@ Tema ada di `.streamlit/config.toml`, CSS dan potongan HTML di `src/tampilan.py`
 
 1. Halaman utama: judul, info dataset (edisi, jumlah pemain, jumlah klub), penjelasan rumus, preview data.
 2. Pilihan algoritma lewat tombol satu kata: Iteratif, Rekursif, atau Keduanya (terang saat dipilih, redup saat tidak).
-3. Input: pilih klub (n = ukuran skuad) atau isi n manual (0–1000); mode benchmark untuk set ukuran skuad dataset atau uji skala 100–1000.
+3. Input: pilih klub (n = ukuran skuad) atau isi n manual (0–10.000); mode benchmark untuk set ukuran skuad dataset atau uji skala 1–10.000.
 4. Jumlah susunan P(n, 11) pada pita merah, waktu hitung pada n terbesar, dan tabel running time yang bisa diunduh sebagai CSV.
 5. Grafik SVG waktu hitung terhadap jumlah pemain. Garis digambar dari kiri ke kanan sambil dibawa motor balap; motor hilang di garis akhir, dan animasi dimatikan bila sistem meminta gerak dikurangi. Grafik dilengkapi garis acuan O(n) dan pilihan "Tampilan pola pertumbuhan" (kedua sumbu berlipat 10, 100, 1000, sehingga pola O(n) terlihat sebagai garis lurus).
 
 ## Benchmark
 
 `scripts/run_benchmark.py` mengukur P(n, 11) dengan `time.perf_counter()`. Satu panggilan hanya butuh
-mikrodetik, jadi setiap titik diulang 2000× (n ≤ 100) atau 200× (n > 100) per putaran, 5 putaran,
-lalu diambil median waktu per panggilan.
+mikrodetik, jadi setiap titik diulang 2000× (n ≤ 100), 200× (n ≤ 1000), 20× (n ≤ 2000), 5× (n ≤ 5000), atau 3× (n = 10.000)
+per putaran, 5 putaran, lalu diambil median waktu per panggilan. Pengukuran berjalan di thread dengan stack 64 MB
+agar rekursi sedalam 10.000 aman. `python scripts/run_benchmark.py --set scale` hanya mengukur satu set.
 
 - `results/benchmark_squad.csv`: semua ukuran skuad unik di FIFA17 (n = 18–33).
-- `results/benchmark_scale.csv`: uji skala n = 100, 200, 500, 1000.
+- `results/benchmark_scale.csv`: uji skala n = 1, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000 (kasus terbaik n < 11 sampai kasus terburuk n = 10000).
 
 ![Waktu hitung untuk ukuran skuad di data FIFA](results/runtime_squad.png)
-![Waktu hitung untuk ukuran besar 100 sampai 1000 pemain](results/runtime_scale.png)
-![Waktu hitung untuk ukuran besar, sumbu berlipat](results/runtime_scale_loglog.png)
+![Waktu hitung uji skala 1 sampai 10000 pemain](results/runtime_scale.png)
+![Waktu hitung uji skala, sumbu berlipat](results/runtime_scale_loglog.png)
 
 Ringkasan hasil dan analisisnya ada di [`results/poster_content.md`](results/poster_content.md).
 

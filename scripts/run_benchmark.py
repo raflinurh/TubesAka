@@ -3,6 +3,7 @@
 Pemakaian:
     python scripts/run_benchmark.py                  # edisi terbaru yang tersedia
     python scripts/run_benchmark.py --edition FIFA17
+    python scripts/run_benchmark.py --set scale      # hanya satu set ukuran
 """
 from __future__ import annotations
 
@@ -25,10 +26,13 @@ def main() -> None:
         sys.exit("Belum ada data/processed. Jalankan dulu: python src/preprocess.py")
     parser = argparse.ArgumentParser(description="Benchmark faktorial iteratif vs rekursif.")
     parser.add_argument("--edition", choices=editions, default=editions[0])
+    parser.add_argument("--set", choices=["squad", "scale", "all"], default="all")
     args = parser.parse_args()
 
     df_players = load_players(args.edition)
     sets = {"squad": squad_benchmark_sizes(df_players), "scale": SCALE_SIZES}
+    if args.set != "all":
+        sets = {args.set: sets[args.set]}
 
     RESULTS_DIR.mkdir(exist_ok=True)
     for set_name, sizes in sets.items():

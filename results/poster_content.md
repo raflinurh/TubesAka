@@ -60,6 +60,15 @@ FAKTORIAL-REKURSIF(n)
 P(n, 11) memanggil faktorial dua kali: (n − 1) + (n − 12) perkalian → tetap **Θ(n)**.
 Jumlah perkalian kedua versi selalu sama (terverifikasi di benchmark), sehingga selisih waktu murni berasal dari cara eksekusinya.
 
+## Kasus Terbaik dan Terburuk
+
+- Untuk satu nilai n, faktorial selalu melakukan perkalian yang sama banyak, tidak bergantung isi atau urutan data.
+  Jadi kasus terbaik, rata-rata, dan terburuk sama-sama **Θ(n)**, baik iteratif maupun rekursif.
+- Di seluruh rentang input yang diuji (n = 1 sampai 10.000):
+  - **Kasus terbaik: n < 11.** Skuad tidak bisa membentuk lineup, hasil langsung 0 tanpa perkalian → **Θ(1)** (diuji pada n = 1 dan n = 10).
+  - **n = 11:** 11! / 0! → 10 perkalian.
+  - **Kasus terburuk yang diuji: n = 10.000.** 9.999 + 9.988 = **19.987 perkalian**, dan versi rekursif bertumpuk sedalam 10.000 pemanggilan.
+
 ---
 
 ## Tabel Ringkas Hasil
@@ -69,9 +78,11 @@ Jumlah perkalian kedua versi selalu sama (terverifikasi di benchmark), sehingga 
 | 18 | skuad terkecil | 23 | 0,003367 | 0,006759 | 0,50 |
 | 28 | skuad median | 43 | 0,008077 | 0,012183 | 0,66 |
 | 33 | skuad terbesar | 53 | 0,006317 | 0,012898 | 0,49 |
-| 100 | uji skala | 187 | 0,029359 | 0,048751 | 0,60 |
-| 500 | uji skala | 987 | 0,225522 | 0,407652 | 0,55 |
-| 1000 | uji skala | 1987 | 0,819109 | 1,188272 | 0,69 |
+| 1 | uji skala (kasus terbaik) | 0 | 0,000329 | 0,000401 | 0,82 |
+| 10 | uji skala (kasus terbaik) | 0 | 0,000402 | 0,000530 | 0,76 |
+| 100 | uji skala | 187 | 0,030342 | 0,074664 | 0,41 |
+| 1000 | uji skala | 1987 | 1,117301 | 1,633170 | 0,68 |
+| 10000 | uji skala (kasus terburuk) | 19987 | 94,845467 | 114,319200 | 0,83 |
 
 ---
 
@@ -82,17 +93,18 @@ Jumlah perkalian kedua versi selalu sama (terverifikasi di benchmark), sehingga 
    Di antara kedua ujung, grafiknya bergelombang (contoh: iteratif n = 28 tercatat 0,008077 ms, lebih lama dari n = 33 yang 0,006317 ms), karena satu panggilan hanya beberapa mikrodetik sehingga gangguan kecil dari sistem ikut terukur.
    Tren O(n) karena itu lebih jelas terlihat pada uji skala di bawah.
 
-2. **Uji skala (n = 100 → 1000).** n naik 10×, tetapi waktu iteratif naik 27,9× dan rekursif 24,4×.
-   Kenaikan lebih dari 10× ini tidak bertentangan dengan O(n). O(n) menghitung **jumlah perkalian**, dan jumlahnya memang naik linear (187 → 1987).
-   Penyebabnya, Python memakai bilangan bulat berpresisi bebas: 1000! memiliki 2.568 digit, sehingga satu perkalian pada n besar lebih mahal daripada pada n kecil.
+2. **Uji skala (n = 1 → 10.000).** Pada n = 1 dan 10 (kasus terbaik) waktunya hanya sekitar 0,0003–0,0005 ms karena tidak ada faktorial yang dihitung.
+   Dari n = 100 ke 1000, n naik 10×, tetapi waktu iteratif naik 36,8× dan rekursif 21,9×. Dari n = 1000 ke 10.000, waktu iteratif naik 84,9× dan rekursif 70,0×.
+   Kenaikan lebih dari 10× ini tidak bertentangan dengan O(n). O(n) menghitung **jumlah perkalian**, dan jumlahnya memang naik linear (187 → 1987 → 19987).
+   Penyebabnya, Python memakai bilangan bulat berpresisi bebas: 1000! memiliki 2.568 digit dan 10.000! memiliki 35.660 digit, sehingga satu perkalian pada n besar jauh lebih mahal daripada pada n kecil.
    Asumsi "satu perkalian = biaya konstan" hanya berlaku selama angkanya kecil.
 
-3. **Iteratif selalu lebih cepat.** Rasio iter/rek berada di 0,46–0,66 pada ukuran skuad (rata-rata 0,53) dan 0,51–0,69 pada uji skala.
-   Versi iteratif hanya butuh sekitar setengah sampai dua pertiga waktu versi rekursif.
+3. **Iteratif selalu lebih cepat.** Rasio iter/rek berada di 0,46–0,66 pada ukuran skuad (rata-rata 0,53) dan 0,41–0,85 pada uji skala untuk n ≥ 20 (rata-rata 0,63).
    Kompleksitasnya sama-sama Θ(n), tetapi konstanta versi rekursif lebih besar karena setiap langkah membuat pemanggilan fungsi baru, menyimpan frame di stack, dan membongkar tuple hasil.
-   Rasio tertinggi (0,69) muncul pada n = 1000. Dugaan kami, pada n sebesar itu biaya perkalian bilangan besar mulai lebih dominan dibanding overhead pemanggilan fungsi, sehingga selisih kedua versi mengecil.
+   Rasio cenderung naik pada n besar (0,41 pada n = 100; 0,85 pada n = 2000; 0,83 pada n = 10.000). Dugaan kami, pada n sebesar itu biaya perkalian bilangan besar lebih dominan dibanding overhead pemanggilan fungsi, sehingga selisih kedua versi mengecil.
+   Pada n = 1 dan 10 tidak ada faktorial yang dihitung, jadi rasio 0,82 dan 0,76 di sana hanya cerminan gangguan pengukuran, bukan perbedaan algoritma.
 
-4. **Batas ruang.** Versi rekursif butuh stack sedalam n. Batas rekursi bawaan Python adalah 1000, sehingga n = 1000 hanya bisa dihitung setelah batasnya dinaikkan.
+4. **Batas ruang.** Versi rekursif butuh stack sedalam n. Batas rekursi bawaan Python adalah 1000, sehingga n = 10.000 hanya bisa dihitung setelah batasnya dinaikkan dan rekursi dijalankan di thread dengan stack 64 MB.
    Versi iteratif tidak punya batas ini.
 
 ---
@@ -100,8 +112,9 @@ Jumlah perkalian kedua versi selalu sama (terverifikasi di benchmark), sehingga 
 ## Kesimpulan
 
 1. Kedua implementasi faktorial menghasilkan P(n, 11) yang sama dengan jumlah perkalian yang sama, (n − 1) + (n − 12). Kompleksitas waktunya Θ(n), sesuai teori.
-2. Iteratif lebih cepat: rasio waktu iter/rek 0,46–0,69 pada semua n yang diuji, karena rekursi menambah overhead pemanggilan fungsi dan memakai ruang stack O(n).
-3. Untuk ukuran skuad nyata (18–33 pemain) keduanya selesai dalam hitungan mikrodetik. Pada n besar, waktu nyata tumbuh lebih cepat dari linear karena biaya perkalian bilangan besar, walaupun jumlah perkaliannya tetap linear.
+2. Iteratif lebih cepat: rasio waktu iter/rek 0,41–0,85 pada semua n ≥ 18 yang diuji, karena rekursi menambah overhead pemanggilan fungsi dan memakai ruang stack O(n).
+3. Kasus terbaik (n < 11) selesai seketika tanpa perkalian; kasus terburuk yang diuji (n = 10.000) butuh sekitar 95 ms (iteratif) dan 114 ms (rekursif).
+4. Untuk ukuran skuad nyata (18–33 pemain) keduanya selesai dalam hitungan mikrodetik. Pada n besar, waktu nyata tumbuh lebih cepat dari linear karena biaya perkalian bilangan besar, walaupun jumlah perkaliannya tetap linear.
 
 ---
 

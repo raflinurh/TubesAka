@@ -279,11 +279,20 @@ def _desimal(ticks: list[float]) -> int:
     return next((d for d in range(7) if all(abs(round(v, d) - v) < 1e-12 for v in ticks)), 6)
 
 
-def _pilih_tick_x(ns: list[int]) -> list[int]:
-    if len(ns) <= 8:
-        return ns
-    idx = sorted({round(i * (len(ns) - 1) / 5) for i in range(6)})
-    return [ns[i] for i in idx]
+JARAK_TICK_X = 40  # px minimal antar label sumbu x agar tidak bertumpuk
+
+
+def _pilih_tick_x(ns: list[int], fx) -> list[int]:
+    """Label sumbu x pada n terukur, dilewati bila terlalu dekat; n pertama dan terakhir selalu ada."""
+    pilih = [ns[0]]
+    for n in ns[1:]:
+        if fx(n) - fx(pilih[-1]) >= JARAK_TICK_X:
+            pilih.append(n)
+    if pilih[-1] != ns[-1]:
+        if len(pilih) > 1 and fx(ns[-1]) - fx(pilih[-1]) < JARAK_TICK_X:
+            pilih.pop()
+        pilih.append(ns[-1])
+    return pilih
 
 
 def grafik_kosong() -> str:
@@ -329,7 +338,7 @@ def grafik_balap(df: pd.DataFrame, algoritma: tuple[str, ...], acuan: bool = Tru
         f'<text x="{L - 8}" y="{fy(v) + 4:.1f}" fill="{ABU_TUA}" font-size="12" text-anchor="end">{_angka(v, _desimal(ticks_y))}</text>'
         for v in ticks_y)
     sumbu_x = "".join(f'<text x="{fx(n):.1f}" y="{TINGGI - B + 20}" fill="{ABU_TUA}" font-size="12" text-anchor="middle">{n}</text>'
-                      for n in _pilih_tick_x(ns))
+                      for n in _pilih_tick_x(ns, fx))
     teks_sumbu = (f'<text x="{(LEBAR + L) / 2:.0f}" y="{TINGGI - 6}" fill="{ABU_TUA}" font-size="13" text-anchor="middle">'
                   f'Jumlah pemain dalam skuad (n)</text>'
                   f'<text transform="translate(14 {(TINGGI - B + T) / 2:.0f}) rotate(-90)" fill="{ABU_TUA}" font-size="13" '

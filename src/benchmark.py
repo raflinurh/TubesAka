@@ -2,7 +2,8 @@
 
 Set ukuran input:
 - skuad : ukuran skuad unik (>= 11 pemain) dari dataset FIFA, inti studi kasus.
-- skala : 100, 200, 500, 1000 agar tren O(n) terlihat jelas.
+- skala : 1 sampai 10000. n < 11 adalah kasus terbaik (langsung 0), n = 10000 kasus
+          terburuk yang diuji; rentang lebar membuat tren O(n) terlihat jelas.
 
 Satu panggilan hanya butuh mikrodetik, jadi tiap titik diukur dengan menjalankan
 `number_for(n)` panggilan per putaran, sebanyak ROUNDS putaran, lalu diambil median
@@ -12,20 +13,18 @@ from __future__ import annotations
 
 import math
 import statistics
-import sys
 import time
 from pathlib import Path
 from typing import Callable
 
 import pandas as pd
 
-from src.algorithms import K, factorial_iterative, factorial_recursive, lineup_permutations
+from src.algorithms import (
+    K, dengan_stack_besar, factorial_iterative, factorial_recursive, lineup_permutations,
+)
 from src.preprocess import squad_sizes
 
-# Rekursi faktorial sedalam n; n maksimum di benchmark 1000 > batas bawaan Python (1000).
-sys.setrecursionlimit(max(sys.getrecursionlimit(), 5000))
-
-SCALE_SIZES = [100, 200, 500, 1000]
+SCALE_SIZES = [1, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10_000]
 ROUNDS = 5
 CSV_COLUMNS = [
     "n", "iterative_ms", "recursive_ms", "ratio",
@@ -34,7 +33,7 @@ CSV_COLUMNS = [
 ALGORITHMS = {"iterative": factorial_iterative, "recursive": factorial_recursive}
 LABELS = {"iterative": "Faktorial Iteratif", "recursive": "Faktorial Rekursif"}
 COLORS = {"iterative": "#257de0", "recursive": "#f47230", "theory": "#666666"}
-SET_TITLES = {"squad": "ukuran skuad di data FIFA", "scale": "ukuran besar (100 sampai 1000 pemain)"}
+SET_TITLES = {"squad": "ukuran skuad di data FIFA", "scale": "uji skala (1 sampai 10000 pemain)"}
 
 
 def squad_benchmark_sizes(df: pd.DataFrame) -> list[int]:
@@ -43,8 +42,15 @@ def squad_benchmark_sizes(df: pd.DataFrame) -> list[int]:
 
 
 def number_for(n: int) -> int:
-    """Banyak panggilan per putaran: lebih banyak untuk n kecil agar waktu terukur stabil."""
-    return 2000 if n <= 100 else 200
+    """Banyak panggilan per putaran: lebih banyak untuk n kecil agar waktu terukur stabil,
+    lebih sedikit untuk n besar (satu panggilan n = 10000 sekitar 0,1 detik)."""
+    if n <= 100:
+        return 2000
+    if n <= 1000:
+        return 200
+    if n <= 2000:
+        return 20
+    return 5 if n <= 5000 else 3
 
 
 def time_lineup(factorial: Callable[[int], tuple[int, int]], n: int) -> tuple[float, int]:
@@ -84,7 +90,9 @@ def run_benchmark(
     """Ukur setiap n pada `sizes` untuk algoritma terpilih; kembalikan DataFrame berkolom CSV_COLUMNS."""
     baris = []
     for i, n in enumerate(sizes, start=1):
-        hasil = {nama: time_lineup(ALGORITHMS[nama], n) if nama in algorithms else None for nama in ALGORITHMS}
+        # Diukur di thread ber-stack besar agar rekursi sampai n = 10000 aman.
+        hasil = {nama: dengan_stack_besar(time_lineup, ALGORITHMS[nama], n) if nama in algorithms else None
+                 for nama in ALGORITHMS}
         baris.append(make_row(n, hasil["iterative"], hasil["recursive"]))
         if progress:
             progress(i, len(sizes), n)
@@ -112,8 +120,14 @@ def plot_results(df: pd.DataFrame, set_name: str, edition: str, out_dir: Path, l
         ax.xaxis.set_major_formatter(biasa)
         ax.xaxis.set_minor_formatter(NullFormatter())
         ax.yaxis.set_major_formatter(biasa)
-        ax.yaxis.set_minor_formatter(biasa)
-        ax.tick_params(axis="y", which="minor", labelsize=7)
+        # Label minor (2, 3, 5, ...) hanya bila rentang waktu sempit; rentang lebar membuatnya bertumpuk.
+        waktu = df[[f"{nama}_ms" for nama in ALGORITHMS]].to_numpy().ravel()
+        waktu = waktu[waktu > 0]
+        if waktu.size and math.log10(waktu.max() / waktu.min()) <= 2:
+            ax.yaxis.set_minor_formatter(biasa)
+            ax.tick_params(axis="y", which="minor", labelsize=7)
+        else:
+            ax.yaxis.set_minor_formatter(NullFormatter())
     ax.set_xlabel("Jumlah pemain dalam skuad (n)")
     ax.set_ylabel("Waktu satu kali hitung (ms)")
     skala = ", sumbu berlipat" if loglog else ""

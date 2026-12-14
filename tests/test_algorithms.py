@@ -79,3 +79,27 @@ def test_no_builtin_math():
     sumber = inspect.getsource(algorithms)
     for terlarang in ("math.factorial", "math.perm", "math.comb", "math.prod", "reduce("):
         assert terlarang not in sumber
+
+
+def test_n_maks_10000():
+    assert algorithms.N_MAKS == 10_000
+
+
+@pytest.mark.parametrize("f", FACTS)
+def test_stack_besar_n_maks(f):
+    assert algorithms.dengan_stack_besar(f, algorithms.N_MAKS)[0] == math.factorial(algorithms.N_MAKS)
+
+
+def test_stack_besar_meneruskan_galat():
+    with pytest.raises(ValueError):
+        algorithms.dengan_stack_besar(factorial_recursive, -1)
+
+
+@pytest.mark.parametrize("f", FACTS)
+def test_kasus_terbaik_dan_terburuk_lineup(f):
+    # terbaik: n < 11 langsung 0 tanpa perkalian; n = 11: 11! / 0! = 10 perkalian
+    assert lineup_permutations(1, f) == (0, 0)
+    assert lineup_permutations(10, f) == (0, 0)
+    assert lineup_permutations(11, f)[1] == 10
+    # terburuk dalam uji: n = 10000 -> (n - 1) + (n - 12) perkalian
+    assert algorithms.dengan_stack_besar(lineup_permutations, 10_000, f)[1] == 9_999 + 9_988

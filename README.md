@@ -73,7 +73,7 @@ perkalian untuk n ≥ 12 → tetap **Θ(n)**.
 
 ## Instalasi dan menjalankan
 
-Python 3.10+. Versi paket yang dipakai saat pengembangan: pandas 2.3.3, matplotlib 3.10.9, plotly 7.2.0,
+Python 3.10+. Versi paket yang dipakai saat pengembangan: pandas 2.3.3, matplotlib 3.10.9,
 streamlit 1.65.0, pytest 9.2.0, kaggle 1.7.4.5.
 
 ```bash
@@ -90,11 +90,14 @@ python scripts/run_benchmark.py   # benchmark + grafik ke results/
 
 ## Aplikasi
 
-1. Halaman utama: deskripsi kasus, info dataset (edisi, jumlah pemain, jumlah klub), preview data.
-2. Pilihan algoritma: Iteratif, Rekursif, atau Bandingkan keduanya.
+Tampilan dashboard dua kolom bergaya merah-hitam: panel Pengaturan di kiri, hasil di kanan.
+Tema ada di `.streamlit/config.toml`, CSS dan potongan HTML di `src/tampilan.py`.
+
+1. Halaman utama: judul, info dataset (edisi, jumlah pemain, jumlah klub), penjelasan rumus, preview data.
+2. Pilihan algoritma lewat tombol satu kata: Iteratif, Rekursif, atau Keduanya (terang saat dipilih, redup saat tidak).
 3. Input: pilih klub (n = ukuran skuad) atau isi n manual (0–1000); mode benchmark untuk set ukuran skuad dataset atau uji skala 100–1000.
-4. Tabel running time iteratif vs rekursif, bisa diunduh sebagai CSV.
-5. Grafik Plotly waktu hitung terhadap jumlah pemain, dengan garis acuan O(n) dan pilihan "Tampilan pola pertumbuhan" (kedua sumbu berlipat 10, 100, 1000, sehingga pola O(n) terlihat sebagai garis lurus).
+4. Jumlah susunan P(n, 11) pada pita merah, waktu hitung pada n terbesar, dan tabel running time yang bisa diunduh sebagai CSV.
+5. Grafik SVG waktu hitung terhadap jumlah pemain. Garis digambar dari kiri ke kanan sambil dibawa motor balap; motor hilang di garis akhir, dan animasi dimatikan bila sistem meminta gerak dikurangi. Grafik dilengkapi garis acuan O(n) dan pilihan "Tampilan pola pertumbuhan" (kedua sumbu berlipat 10, 100, 1000, sehingga pola O(n) terlihat sebagai garis lurus).
 
 ## Benchmark
 

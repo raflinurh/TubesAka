@@ -1,6 +1,5 @@
 pandas
 matplotlib
-plotly
 streamlit
 pytest
 kaggle

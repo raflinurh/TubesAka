@@ -25,9 +25,9 @@ Skuad di dataset berisi 18 sampai 33 pemain (median 28).
 
 | Klub | n | P(n, 11) |
 |---|---:|---:|
-| Gefle IF (skuad terkecil) | 18 | 1.270.312.243.200 |
+| Gefle IF (salah satu skuad terkecil) | 18 | 1.270.312.243.200 |
 | skuad median | 28 | 857.180.548.224.000 |
-| Real Madrid (skuad terbesar) | 33 | 7.725.366.544.896.000 |
+| Real Madrid (salah satu skuad terbesar) | 33 | 7.725.366.544.896.000 |
 
 Inti perhitungannya adalah **faktorial**, yang kami implementasikan dengan dua cara lalu dibandingkan.
 
@@ -78,8 +78,9 @@ Jumlah perkalian kedua versi selalu sama (terverifikasi di benchmark), sehingga 
 ## Analisis Perbandingan
 
 1. **Rentang skuad nyata (n = 18 → 33).** n naik 1,83× dan jumlah perkalian naik 2,30× (23 → 53).
-   Waktu iteratif naik 1,88× dan rekursif 1,91×. Kenaikan waktu sebanding dengan kenaikan n, sesuai O(n).
-   Grafik ukuran skuad sedikit bergelombang karena satu panggilan hanya beberapa mikrodetik, sehingga gangguan kecil dari sistem ikut terukur.
+   Dari ujung ke ujung, waktu iteratif naik 1,88× dan rekursif 1,91×, sejalan dengan kenaikan n dan konsisten dengan O(n).
+   Di antara kedua ujung, grafiknya bergelombang (contoh: iteratif n = 28 tercatat 0,008077 ms, lebih lama dari n = 33 yang 0,006317 ms), karena satu panggilan hanya beberapa mikrodetik sehingga gangguan kecil dari sistem ikut terukur.
+   Tren O(n) karena itu lebih jelas terlihat pada uji skala di bawah.
 
 2. **Uji skala (n = 100 → 1000).** n naik 10×, tetapi waktu iteratif naik 27,9× dan rekursif 24,4×.
    Kenaikan lebih dari 10× ini tidak bertentangan dengan O(n). O(n) menghitung **jumlah perkalian**, dan jumlahnya memang naik linear (187 → 1987).

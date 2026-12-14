@@ -29,7 +29,8 @@ TARGET_COLUMNS = [
 
 _SATUAN = {"K": 1e3, "M": 1e6, "B": 1e9}
 _HTML_TAG = re.compile(r"<[^>]+>")
-_ANGKA_UANG = re.compile(r"([\d.]+)\s*([KMB]?)", re.IGNORECASE)
+# Angka dengan pemisah ribuan koma opsional dan desimal opsional, diikuti satuan K/M/B.
+_ANGKA_UANG = re.compile(r"(\d[\d,]*(?:\.\d+)?)\s*([KMB]?)", re.IGNORECASE)
 
 
 def parse_money(value) -> float:
@@ -41,11 +42,11 @@ def parse_money(value) -> float:
         return math.nan
     if isinstance(value, (int, float)):
         return float(value)
-    cocok = _ANGKA_UANG.search(str(value))
+    cocok = _ANGKA_UANG.fullmatch(re.sub(r"^[^\d]*", "", str(value).strip()))
     if not cocok:
         return math.nan
     angka, satuan = cocok.groups()
-    return float(angka) * _SATUAN.get(satuan.upper(), 1.0)
+    return float(angka.replace(",", "")) * _SATUAN.get(satuan.upper(), 1.0)
 
 
 def clean_edition(raw_path: Path) -> tuple[pd.DataFrame, int, int]:

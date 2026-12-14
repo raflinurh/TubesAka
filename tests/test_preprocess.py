@@ -27,7 +27,11 @@ def test_parse_money_valid(raw, expected):
     assert parse_money(raw) == expected
 
 
-@pytest.mark.parametrize("raw", [None, "", float("nan")])
+def test_parse_money_thousands_separator():
+    assert parse_money("€1,000K") == 1_000_000.0
+
+
+@pytest.mark.parametrize("raw", [None, "", float("nan"), "€.M", "€1.2.3M", "N/A"])
 def test_parse_money_missing(raw):
     assert math.isnan(parse_money(raw))
 

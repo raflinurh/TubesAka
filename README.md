@@ -56,6 +56,8 @@ Untuk laporan dan poster, pakai angka hasil uji Python di bagian [Hasil uji](#ha
    Folder `web/tests/` dan file `web/package.json` hanya untuk pengujian dan tidak perlu di-upload.
    File `.htaccess` tersembunyi; di File Manager aktifkan "Show Hidden Files" untuk melihatnya.
    File ini membuat browser selalu memeriksa versi terbaru, jadi perubahan langsung terlihat setelah file diganti.
+   Setiap kali mengubah CSS atau JS, naikkan juga nomor `?v=` (misalnya `?v=2` menjadi `?v=3`) di `index.html`,
+   `js/app.js`, dan `js/tampilan.js`. Browser lalu menganggapnya file baru dan tidak memakai salinan lama.
 3. Buka alamat domainnya di browser.
 
 Sudah dicoba di Chrome, Edge, dan Firefox, termasuk saat dibuka dari subfolder.

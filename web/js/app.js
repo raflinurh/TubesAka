@@ -2,9 +2,9 @@
 import {
   K, N_MAKS, UKURAN_SKALA, StackHabisError,
   faktorialIteratif, faktorialRekursif, susunanLineup, ukuranSapu, ukur,
-} from "./algoritma.js";
-import { grafikBalap, grafikKosong, escape } from "./grafik.js";
-import { formatAngka, pitaHasil, chipWaktu, tabelHtml, keCsv, tabelData } from "./tampilan.js";
+} from "./algoritma.js?v=2";
+import { grafikBalap, grafikKosong, escape } from "./grafik.js?v=2";
+import { formatAngka, pitaHasil, chipWaktu, tabelHtml, keCsv, tabelData } from "./tampilan.js?v=2";
 
 const FAKTORIAL = { iterative: faktorialIteratif, recursive: faktorialRekursif };
 const ALGORITMA = { iterative: ["iterative"], recursive: ["recursive"], keduanya: ["iterative", "recursive"] };
@@ -153,8 +153,12 @@ function tampilkan(animasi) {
     $("grafik").innerHTML = grafikBalap(h.rows, h.algoritma, {
       acuan: $("acuan").checked, berlipat: $("berlipat").checked, animasi, uid: "utama" });
     // Grafik yang dipasang lewat innerHTML tidak otomatis menjalankan animasi SMIL di Chrome,
-    // jadi motor diam di garis start. Mulai gerakannya secara eksplisit.
-    if (animasi) $("grafik").querySelectorAll("animateMotion").forEach((a) => a.beginElement?.());
+    // jadi motor diam di garis start. Mulai gerakannya secara eksplisit, satu frame setelah
+    // grafik terpasang: bila dipanggil langsung, jam SVG belum berjalan dan perintahnya diabaikan.
+    if (animasi) {
+      const gerak = $("grafik").querySelectorAll("animateMotion");
+      requestAnimationFrame(() => gerak.forEach((a) => a.beginElement?.()));
+    }
     const habis = h.rows.filter((r) => r.stackHabis).map((r) => r.n);
     $("catatan-stack").hidden = !habis.length;
     $("catatan-stack").textContent = habis.length

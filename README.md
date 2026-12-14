@@ -52,8 +52,10 @@ Untuk laporan dan poster, pakai angka hasil uji Python di bagian [Hasil uji](#ha
 ### Memasang di shared hosting (cPanel)
 
 1. Buka File Manager di cPanel, atau sambungkan lewat FTP.
-2. Salin isi folder `web/` (`index.html`, `css/`, `js/`, `data/`) ke `public_html` atau ke salah satu subfolder-nya.
+2. Salin isi folder `web/` (`index.html`, `.htaccess`, `css/`, `js/`, `data/`) ke `public_html` atau ke salah satu subfolder-nya.
    Folder `web/tests/` dan file `web/package.json` hanya untuk pengujian dan tidak perlu di-upload.
+   File `.htaccess` tersembunyi; di File Manager aktifkan "Show Hidden Files" untuk melihatnya.
+   File ini membuat browser selalu memeriksa versi terbaru, jadi perubahan langsung terlihat setelah file diganti.
 3. Buka alamat domainnya di browser.
 
 Sudah dicoba di Chrome, Edge, dan Firefox, termasuk saat dibuka dari subfolder.

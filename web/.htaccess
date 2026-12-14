@@ -1,0 +1,8 @@
+# Browser wajib bertanya ke server setiap kali halaman dibuka.
+# Kalau file belum berubah, server cukup menjawab "304 Not Modified" (cepat, tanpa unduh ulang);
+# kalau sudah diganti, browser langsung memakai versi baru.
+<IfModule mod_headers.c>
+  <FilesMatch "\.(html|js|css|json)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>

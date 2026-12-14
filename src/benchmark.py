@@ -34,7 +34,7 @@ CSV_COLUMNS = [
 ALGORITHMS = {"iterative": factorial_iterative, "recursive": factorial_recursive}
 LABELS = {"iterative": "Faktorial Iteratif", "recursive": "Faktorial Rekursif"}
 COLORS = {"iterative": "#257de0", "recursive": "#f47230", "theory": "#666666"}
-SET_TITLES = {"squad": "ukuran skuad dataset", "scale": "uji skala"}
+SET_TITLES = {"squad": "ukuran skuad di data FIFA", "scale": "ukuran besar (100 sampai 1000 pemain)"}
 
 
 def squad_benchmark_sizes(df: pd.DataFrame) -> list[int]:
@@ -97,6 +97,7 @@ def plot_results(df: pd.DataFrame, set_name: str, edition: str, out_dir: Path, l
 
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
+    from matplotlib.ticker import FuncFormatter, NullFormatter
 
     fig, ax = plt.subplots(figsize=(8, 5))
     for nama in ALGORITHMS:
@@ -105,10 +106,18 @@ def plot_results(df: pd.DataFrame, set_name: str, edition: str, out_dir: Path, l
     if loglog:
         ax.set_xscale("log")
         ax.set_yscale("log")
-    ax.set_xlabel("n (jumlah pemain skuad)")
-    ax.set_ylabel("Waktu per panggilan (ms)")
-    skala = " (log-log)" if loglog else ""
-    ax.set_title(f"Running time P(n, 11): {SET_TITLES[set_name]}, {edition}{skala}")
+        # Tulis angka sumbu sebagai angka biasa (100, 1000), bukan 10².
+        biasa = FuncFormatter(lambda x, _: f"{x:g}")
+        ax.set_xticks(list(df["n"]))
+        ax.xaxis.set_major_formatter(biasa)
+        ax.xaxis.set_minor_formatter(NullFormatter())
+        ax.yaxis.set_major_formatter(biasa)
+        ax.yaxis.set_minor_formatter(biasa)
+        ax.tick_params(axis="y", which="minor", labelsize=7)
+    ax.set_xlabel("Jumlah pemain dalam skuad (n)")
+    ax.set_ylabel("Waktu satu kali hitung (ms)")
+    skala = ", sumbu berlipat" if loglog else ""
+    ax.set_title(f"Waktu hitung susunan lineup P(n, 11), {edition}\n{SET_TITLES[set_name]}{skala}")
     ax.grid(True, color="#e0e0e0", linewidth=0.8)
     ax.spines[["top", "right"]].set_visible(False)
     ax.legend(frameon=False)

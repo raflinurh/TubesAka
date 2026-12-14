@@ -94,7 +94,7 @@ python scripts/run_benchmark.py   # benchmark + grafik ke results/
 2. Pilihan algoritma: Iteratif, Rekursif, atau Bandingkan keduanya.
 3. Input: pilih klub (n = ukuran skuad) atau isi n manual (0–1000); mode benchmark untuk set ukuran skuad dataset atau uji skala 100–1000.
 4. Tabel running time iteratif vs rekursif, bisa diunduh sebagai CSV.
-5. Grafik Plotly running time vs n, dengan kurva teoretis O(n) dan skala log-log opsional.
+5. Grafik Plotly waktu hitung terhadap jumlah pemain, dengan garis acuan O(n) dan pilihan "Tampilan pola pertumbuhan" (kedua sumbu berlipat 10, 100, 1000, sehingga pola O(n) terlihat sebagai garis lurus).
 
 ## Benchmark
 
@@ -105,9 +105,9 @@ lalu diambil median waktu per panggilan.
 - `results/benchmark_squad.csv`: semua ukuran skuad unik di FIFA17 (n = 18–33).
 - `results/benchmark_scale.csv`: uji skala n = 100, 200, 500, 1000.
 
-![Running time ukuran skuad](results/runtime_squad.png)
-![Running time uji skala](results/runtime_scale.png)
-![Running time uji skala log-log](results/runtime_scale_loglog.png)
+![Waktu hitung untuk ukuran skuad di data FIFA](results/runtime_squad.png)
+![Waktu hitung untuk ukuran besar 100 sampai 1000 pemain](results/runtime_scale.png)
+![Waktu hitung untuk ukuran besar, sumbu berlipat](results/runtime_scale_loglog.png)
 
 Ringkasan hasil dan analisisnya ada di [`results/poster_content.md`](results/poster_content.md).
 

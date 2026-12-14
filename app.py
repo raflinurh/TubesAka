@@ -14,8 +14,8 @@ from src.preprocess import available_editions, load_players, squad_sizes
 
 KAGGLE_URL = "https://www.kaggle.com/datasets/bryanb/fifa-player-stats-database"
 PILIHAN_ALGORITMA = {
-    "Iteratif": ("iterative",),
-    "Rekursif": ("recursive",),
+    "Iteratif (pakai perulangan)": ("iterative",),
+    "Rekursif (fungsi memanggil dirinya sendiri)": ("recursive",),
     "Bandingkan keduanya": ("iterative", "recursive"),
 }
 FAKTORIAL = {"iterative": factorial_iterative, "recursive": factorial_recursive}
@@ -47,21 +47,21 @@ def grafik(df: pd.DataFrame, algoritma: tuple[str, ...], teoretis: bool, loglog:
         fig.add_trace(go.Scatter(
             x=df["n"], y=df[kolom], mode="lines+markers", name=LABELS[nama],
             line=dict(color=COLORS[nama], width=2), marker=dict(size=8),
-            hovertemplate="n=%{x}<br>%{y:.6f} ms<extra>" + LABELS[nama] + "</extra>",
+            hovertemplate="%{x} pemain<br>%{y:.6f} ms<extra>" + LABELS[nama] + "</extra>",
         ))
         if teoretis:
             # Kurva c·n, c diskalakan agar melewati titik terukur pada n terbesar.
             c = df[kolom].iloc[-1] / df["n"].iloc[-1]
             fig.add_trace(go.Scatter(
-                x=df["n"], y=c * df["n"], mode="lines", name=f"Teoretis O(n) — {LABELS[nama]}",
+                x=df["n"], y=c * df["n"], mode="lines", name=f"Acuan O(n) ({LABELS[nama]})",
                 line=dict(color=COLORS[nama], width=2, dash="dash"), opacity=0.6,
-                hovertemplate="n=%{x}<br>c·n = %{y:.6f} ms<extra></extra>",
+                hovertemplate="%{x} pemain<br>acuan O(n): %{y:.6f} ms<extra></extra>",
             ))
     tipe = "log" if loglog else "linear"
     fig.update_layout(
-        title="Running time P(n, 11) terhadap n",
-        xaxis=dict(title="n (jumlah pemain skuad)", type=tipe),
-        yaxis=dict(title="Waktu per panggilan (ms)", type=tipe),
+        title="Waktu hitung terhadap jumlah pemain",
+        xaxis=dict(title="Jumlah pemain dalam skuad (n)", type=tipe),
+        yaxis=dict(title="Waktu satu kali hitung (ms)", type=tipe),
         hovermode="x unified", legend=dict(orientation="h", y=-0.25),
         margin=dict(t=50, b=10),
     )
@@ -73,70 +73,81 @@ def main() -> None:
 
     editions = available_editions()
     if not editions:
-        st.error("Data belum diproses. Jalankan `python src/preprocess.py` terlebih dahulu.")
+        st.error("Data pemain belum disiapkan. Jalankan `python src/preprocess.py` terlebih dahulu.")
         st.stop()
 
     # ---- Sidebar: kontrol ----
     st.sidebar.header("Pengaturan")
-    edition = st.sidebar.selectbox("Edisi dataset", editions)
-    pilihan = st.sidebar.radio("Algoritma", list(PILIHAN_ALGORITMA))
+    edition = st.sidebar.selectbox("Edisi FIFA", editions)
+    pilihan = st.sidebar.radio("Cara menghitung faktorial", list(PILIHAN_ALGORITMA))
     algoritma = PILIHAN_ALGORITMA[pilihan]
-    mode = st.sidebar.radio("Mode", ["Satu skuad", "Benchmark banyak ukuran"])
+    mode = st.sidebar.radio("Yang ingin dilihat", ["Satu skuad", "Perbandingan banyak ukuran skuad"])
 
     df = muat_data(edition)
     skuad = squad_sizes(df)
 
     # ---- Fitur 1: antarmuka utama ----
-    st.title("Berapa banyak susunan starting lineup yang mungkin?")
+    st.title("Ada berapa cara menyusun starting lineup?")
     st.markdown(
         f"""
-Seorang pelatih memiliki skuad berisi **n pemain** dan harus menurunkan **{K} pemain pada {K} posisi berbeda**.
-Banyaknya susunan adalah permutasi
+Seorang pelatih punya skuad berisi **n pemain** dan harus memilih **{K} pemain untuk {K} posisi**.
+Karena tiap posisi berbeda, menukar posisi dua pemain sudah menghasilkan susunan baru.
+Jumlah semua susunan yang mungkin dihitung dengan rumus:
 
 $$P(n, {K}) = \\frac{{n!}}{{(n-{K})!}}$$
 
-Nilai n diambil dari ukuran skuad klub di dataset. Faktorial dihitung dengan dua cara,
-**iteratif** dan **rekursif**, yang keduanya berkompleksitas waktu **O(n)**.
+Tanda **!** berarti faktorial, contohnya 4! = 4 × 3 × 2 × 1 = 24.
+Jumlah pemain n diambil dari skuad tiap klub di data FIFA.
+
+Aplikasi ini menghitung faktorial dengan dua cara lalu membandingkan kecepatannya:
+- **Iteratif**: mengalikan angka satu per satu memakai perulangan.
+- **Rekursif**: fungsi yang memanggil dirinya sendiri, n! = n × (n−1)!.
+
+Menurut teori, waktu kedua cara naik sebanding dengan jumlah pemain. Ini ditulis **O(n)**.
 """
     )
     c1, c2, c3 = st.columns(3)
     c1.metric("Edisi", edition)
     c2.metric("Jumlah pemain", format_angka(len(df)))
     c3.metric("Jumlah klub", format_angka(len(skuad)))
-    st.caption(f"Sumber: [FIFA Player Stats Database (Kaggle, bryanb)]({KAGGLE_URL})")
-    with st.expander("Preview dataset (20 baris pertama)"):
+    st.caption(f"Sumber data: [FIFA Player Stats Database di Kaggle (bryanb)]({KAGGLE_URL})")
+    with st.expander("Lihat contoh data (20 pemain pertama)"):
         st.dataframe(df.head(20), width="stretch")
 
     # ---- Fitur 2 & 3: input ----
-    st.header("Hitung")
+    st.header("Pilih skuad")
     if mode == "Satu skuad":
-        sumber = st.radio("Sumber n", ["Pilih klub", "Manual"], horizontal=True)
+        sumber = st.radio("Jumlah pemain diambil dari", ["Klub di data FIFA", "Isi sendiri"], horizontal=True)
         klub = None
-        if sumber == "Pilih klub":
+        if sumber == "Klub di data FIFA":
             klub = st.selectbox(
                 "Klub", skuad.index, format_func=lambda nama: f"{nama} ({skuad[nama]} pemain)"
             )
             n = int(skuad[klub])
         else:
-            n = int(st.number_input("n (jumlah pemain)", min_value=0, max_value=1000, value=25, step=1))
+            n = int(st.number_input("Jumlah pemain (n)", min_value=0, max_value=1000, value=25, step=1))
         sizes = ukuran_sapu(n)
-        st.caption(f"Grafik running time diukur untuk n = {sizes}.")
+        st.caption(f"Untuk grafik, waktu juga diukur pada skuad berisi {sizes} pemain.")
     else:
         set_pilihan = st.radio(
-            "Set ukuran input", ["Ukuran skuad dataset", "Uji skala (100–1000)"], horizontal=True
+            "Ukuran skuad yang diukur",
+            ["Semua ukuran skuad di data FIFA", "Ukuran besar (100 sampai 1000 pemain)"],
+            horizontal=True,
+            help="Skuad asli hanya berisi puluhan pemain, jadi waktunya sangat kecil. "
+                 "Ukuran besar dipakai agar pola kenaikan waktu lebih mudah terlihat.",
         )
-        sizes = squad_benchmark_sizes(df) if set_pilihan.startswith("Ukuran") else SCALE_SIZES
-        st.caption(f"n = {sizes}")
+        sizes = squad_benchmark_sizes(df) if set_pilihan.startswith("Semua") else SCALE_SIZES
+        st.caption(f"Jumlah pemain yang diukur: {sizes}")
         n, klub = None, None
 
     if st.button("Hitung", type="primary"):
         if n is not None and n < K:
             st.session_state.hasil = {"n": n, "klub": klub, "df": None, "algoritma": algoritma}
         else:
-            bar = st.progress(0.0, text="Mengukur running time...")
+            bar = st.progress(0.0, text="Mengukur waktu hitung...")
 
             def maju(i: int, total: int, nilai_n: int) -> None:
-                bar.progress(i / total, text=f"Mengukur n = {nilai_n} ({i}/{total})")
+                bar.progress(i / total, text=f"Mengukur skuad {nilai_n} pemain ({i} dari {total})")
 
             hasil_df = run_benchmark(sizes, algorithms=algoritma, progress=maju)
             bar.empty()
@@ -144,59 +155,74 @@ Nilai n diambil dari ukuran skuad klub di dataset. Faktorial dihitung dengan dua
 
     hasil = st.session_state.get("hasil")
     if not hasil:
-        st.info("Atur input lalu tekan **Hitung**.")
+        st.info("Pilih skuad, lalu tekan **Hitung**.")
         return
 
     n, klub, hasil_df, alg = hasil["n"], hasil["klub"], hasil["df"], hasil["algoritma"]
 
     # ---- Fitur tambahan: hasil P(n, 11) ----
     if n is not None:
-        st.subheader(f"Hasil untuk n = {n}" + (f" ({klub})" if klub else ""))
+        st.subheader(f"Hasil untuk skuad {n} pemain" + (f" ({klub})" if klub else ""))
         if n < K:
-            st.warning(f"Skuad hanya {n} pemain, kurang dari {K}: tidak ada susunan starting lineup (P = 0).")
+            st.warning(f"Skuad ini hanya punya {n} pemain, kurang dari {K}, jadi tidak bisa membentuk starting lineup.")
         else:
             for nama in alg:
                 nilai, perkalian = lineup_permutations(n, FAKTORIAL[nama])
                 st.metric(
-                    f"P({n}, {K}) — {LABELS[nama]}", format_angka(nilai),
-                    help=f"{n}! / {n - K}!, total {perkalian} perkalian",
+                    f"Jumlah susunan ({LABELS[nama]})", format_angka(nilai),
+                    help=f"Dihitung dari {n}! / {n - K}! dengan {perkalian} kali perkalian.",
                 )
+            if len(alg) > 1:
+                st.caption("Kedua cara selalu menghasilkan angka yang sama. Yang dibandingkan hanya kecepatannya.")
         if klub:
             with st.expander(f"Daftar pemain {klub}"):
                 st.dataframe(
                     df.loc[df["Club"] == klub, ["Name", "Position", "Overall", "Age", "Nationality"]],
                     width="stretch", hide_index=True,
+                    column_config={
+                        "Name": "Nama", "Position": "Posisi", "Overall": "Rating",
+                        "Age": "Umur", "Nationality": "Negara",
+                    },
                 )
 
     if hasil_df is None:
         return
 
     # ---- Fitur 4: tabel running time ----
-    st.subheader("Running time")
+    st.subheader("Waktu hitung")
+    st.caption(
+        "Setiap angka adalah waktu untuk satu kali hitung, dalam milidetik (1 ms = 1/1000 detik). "
+        "Perbandingan waktu di bawah 1 berarti cara iteratif lebih cepat."
+    )
     # Kolom algoritma yang tidak dijalankan (semua NaN) tidak ditampilkan.
     st.dataframe(
         hasil_df.dropna(axis=1, how="all"), width="stretch", hide_index=True,
         column_config={
-            "iterative_ms": st.column_config.NumberColumn("iteratif (ms)", format="%.6f"),
-            "recursive_ms": st.column_config.NumberColumn("rekursif (ms)", format="%.6f"),
-            "ratio": st.column_config.NumberColumn("rasio iter/rek", format="%.3f"),
-            "iterative_multiplications": "perkalian iteratif",
-            "recursive_multiplications": "perkalian rekursif",
+            "n": "jumlah pemain (n)",
+            "iterative_ms": st.column_config.NumberColumn("waktu iteratif (ms)", format="%.6f"),
+            "recursive_ms": st.column_config.NumberColumn("waktu rekursif (ms)", format="%.6f"),
+            "ratio": st.column_config.NumberColumn("perbandingan waktu (iteratif ÷ rekursif)", format="%.3f"),
+            "iterative_multiplications": "jumlah perkalian iteratif",
+            "recursive_multiplications": "jumlah perkalian rekursif",
         },
     )
     st.download_button(
-        "Download CSV", hasil_df.to_csv(index=False).encode("utf-8"),
+        "Unduh tabel (CSV)", hasil_df.to_csv(index=False).encode("utf-8"),
         file_name="hasil_running_time.csv", mime="text/csv",
     )
 
     # ---- Fitur 5: grafik ----
     k1, k2 = st.columns(2)
-    teoretis = k1.checkbox("Tampilkan kurva teoretis O(n)", value=True)
+    teoretis = k1.checkbox(
+        "Tampilkan garis acuan O(n)", value=True,
+        help="Garis putus-putus menunjukkan kenaikan waktu jika waktu naik tepat sebanding dengan "
+             "jumlah pemain. Semakin dekat garis hasil ke garis ini, semakin cocok dengan teori.",
+    )
     loglog = k2.checkbox(
         "Tampilan pola pertumbuhan",
         help=(
             "Mengubah jarak angka pada kedua sumbu menjadi berlipat (10, 100, 1000, ...). "
-            "Dengan tampilan ini, garis yang lurus dan sejajar kurva teoretis berarti waktu "
+            "Dengan tampilan ini, garis yang lurus dan sejajar garis acuan berarti waktu "
             "naik sebanding dengan n (O(n)). Garis yang lebih curam berarti waktu naik lebih cepat dari n."
         ),
     )

@@ -192,7 +192,14 @@ Nilai n diambil dari ukuran skuad klub di dataset. Faktorial dihitung dengan dua
     # ---- Fitur 5: grafik ----
     k1, k2 = st.columns(2)
     teoretis = k1.checkbox("Tampilkan kurva teoretis O(n)", value=True)
-    loglog = k2.checkbox("Skala log-log")
+    loglog = k2.checkbox(
+        "Tampilan pola pertumbuhan",
+        help=(
+            "Mengubah jarak angka pada kedua sumbu menjadi berlipat (10, 100, 1000, ...). "
+            "Dengan tampilan ini, garis yang lurus dan sejajar kurva teoretis berarti waktu "
+            "naik sebanding dengan n (O(n)). Garis yang lebih curam berarti waktu naik lebih cepat dari n."
+        ),
+    )
     st.plotly_chart(grafik(hasil_df, alg, teoretis, loglog), width="stretch")
 
 

@@ -152,6 +152,9 @@ function tampilkan(animasi) {
       `Waktu ${a === "iterative" ? "iteratif" : "rekursif"} (n = ${akhir.n})`, akhir[`${a}_ms`], a === "recursive")).join("");
     $("grafik").innerHTML = grafikBalap(h.rows, h.algoritma, {
       acuan: $("acuan").checked, berlipat: $("berlipat").checked, animasi, uid: "utama" });
+    // Grafik yang dipasang lewat innerHTML tidak otomatis menjalankan animasi SMIL di Chrome,
+    // jadi motor diam di garis start. Mulai gerakannya secara eksplisit.
+    if (animasi) $("grafik").querySelectorAll("animateMotion").forEach((a) => a.beginElement?.());
     const habis = h.rows.filter((r) => r.stackHabis).map((r) => r.n);
     $("catatan-stack").hidden = !habis.length;
     $("catatan-stack").textContent = habis.length

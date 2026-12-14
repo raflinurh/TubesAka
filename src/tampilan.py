@@ -267,10 +267,11 @@ def _ticks_linear(maks: float) -> list[float]:
 
 
 def _ticks_log(lo: float, hi: float) -> list[float]:
-    """Nilai 1-2-5 x 10^k di dalam rentang [lo, hi]."""
+    """Nilai 1-2-5 x 10^k di dalam rentang [lo, hi]; hanya 10^k bila rentangnya lebih dari 3 dekade."""
+    pengali = (1,) if math.log10(hi / lo) > 3 else (1, 2, 5)
     out = []
     for k in range(math.floor(math.log10(lo)), math.ceil(math.log10(hi)) + 1):
-        out += [m * 10 ** k for m in (1, 2, 5) if lo <= m * 10 ** k <= hi]
+        out += [m * 10 ** k for m in pengali if lo <= m * 10 ** k <= hi]
     return out
 
 
@@ -335,7 +336,7 @@ def grafik_balap(df: pd.DataFrame, algoritma: tuple[str, ...], acuan: bool = Tru
 
     bantu = "".join(
         f'<line x1="{L}" x2="{LEBAR - R}" y1="{fy(v):.1f}" y2="{fy(v):.1f}" stroke="#dcdcdc"></line>'
-        f'<text x="{L - 8}" y="{fy(v) + 4:.1f}" fill="{ABU_TUA}" font-size="12" text-anchor="end">{_angka(v, _desimal(ticks_y))}</text>'
+        f'<text x="{L - 8}" y="{fy(v) + 4:.1f}" fill="{ABU_TUA}" font-size="12" text-anchor="end">{_angka(v, _desimal([v] if berlipat else ticks_y))}</text>'
         for v in ticks_y)
     sumbu_x = "".join(f'<text x="{fx(n):.1f}" y="{TINGGI - B + 20}" fill="{ABU_TUA}" font-size="12" text-anchor="middle">{n}</text>'
                       for n in _pilih_tick_x(ns, fx))

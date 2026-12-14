@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Starting Lineup: Faktorial Iteratif vs Rekursif</title>
+<meta name="description" content="Menghitung banyaknya susunan starting lineup P(n, 11) dari ukuran skuad FIFA, lalu membandingkan running time faktorial iteratif dan rekursif.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+<div class="dekor" aria-hidden="true"><span class="slab-atas"></span><span class="garis-putih"></span><span class="slab-bawah"></span></div>
+
+<main class="wadah">
+  <section class="panel" aria-labelledby="judul-pengaturan">
+    <h2 id="judul-pengaturan">Pengaturan</h2>
+
+    <label class="label" for="edisi">Edisi FIFA</label>
+    <select id="edisi" class="kotak-input"></select>
+
+    <div class="kelompok" role="group" aria-labelledby="lbl-cara">
+      <span class="label" id="lbl-cara">Cara menghitung faktorial</span>
+      <div class="tombol-pilihan" data-pilihan="cara">
+        <button type="button" data-nilai="iterative">Iteratif</button>
+        <button type="button" data-nilai="recursive">Rekursif</button>
+        <button type="button" data-nilai="keduanya" aria-pressed="true">Keduanya</button>
+      </div>
+    </div>
+
+    <div class="kelompok" role="group" aria-labelledby="lbl-lihat">
+      <span class="label" id="lbl-lihat">Jumlah skuad yang dilihat</span>
+      <div class="tombol-pilihan" data-pilihan="lihat">
+        <button type="button" data-nilai="satu" aria-pressed="true">Satu</button>
+        <button type="button" data-nilai="banyak">Banyak</button>
+      </div>
+    </div>
+
+    <div id="opsi-satu" class="opsi">
+      <div class="kelompok" role="group" aria-labelledby="lbl-sumber">
+        <span class="label" id="lbl-sumber">Jumlah pemain diambil dari</span>
+        <div class="tombol-pilihan" data-pilihan="sumber">
+          <button type="button" data-nilai="klub" aria-pressed="true">Klub</button>
+          <button type="button" data-nilai="manual">Manual</button>
+        </div>
+      </div>
+      <div id="isi-klub" class="opsi">
+        <label class="label" for="klub">Klub</label>
+        <select id="klub" class="kotak-input"></select>
+      </div>
+      <div id="isi-manual" class="opsi" hidden>
+        <label class="label" for="n">Jumlah pemain (n), 0 sampai 10.000</label>
+        <input id="n" class="kotak-input" type="number" min="0" max="10000" step="1" value="25" inputmode="numeric">
+      </div>
+      <p class="catatan" id="catatan-sapu"></p>
+    </div>
+
+    <div id="opsi-banyak" class="opsi" hidden>
+      <div class="kelompok" role="group" aria-labelledby="lbl-set">
+        <span class="label" id="lbl-set">Ukuran skuad yang diukur</span>
+        <div class="tombol-pilihan" data-pilihan="set">
+          <button type="button" data-nilai="fifa" aria-pressed="true">FIFA</button>
+          <button type="button" data-nilai="skala">Skala</button>
+        </div>
+      </div>
+      <p class="catatan" id="catatan-set"></p>
+    </div>
+
+    <button type="button" id="hitung" class="tombol-hitung">Hitung</button>
+  </section>
+
+  <div class="kanan">
+    <header class="kepala">
+      <div class="kepala-judul">
+        <div class="pita-judul"><h1>Ada berapa cara menyusun starting lineup?</h1></div>
+        <p class="sumber">Sumber data: <a id="tautan-sumber" href="https://www.kaggle.com/datasets/bryanb/fifa-player-stats-database" target="_blank" rel="noopener">FIFA Player Stats Database di Kaggle (bryanb)</a></p>
+      </div>
+      <div class="tag-tag" id="tag-tag"></div>
+    </header>
+
+    <details class="lipat">
+      <summary>Cara kerja perhitungan</summary>
+      <div class="isi-lipat">
+        <p>Seorang pelatih punya skuad berisi <strong>n pemain</strong> dan harus memilih <strong>11 pemain untuk 11 posisi</strong>.
+        Karena tiap posisi berbeda, menukar posisi dua pemain sudah menghasilkan susunan baru.
+        Jumlah semua susunan yang mungkin dihitung dengan rumus:</p>
+        <p class="rumus">P(n, 11) = n! / (n − 11)!</p>
+        <p>Tanda <strong>!</strong> berarti faktorial, contohnya 4! = 4 × 3 × 2 × 1 = 24.
+        Jumlah pemain n diambil dari skuad tiap klub di data FIFA.</p>
+        <p>Aplikasi ini menghitung faktorial dengan dua cara lalu membandingkan kecepatannya:</p>
+        <ul>
+          <li><strong>Iteratif</strong>: mengalikan angka satu per satu memakai perulangan.</li>
+          <li><strong>Rekursif</strong>: fungsi yang memanggil dirinya sendiri, n! = n × (n−1)!.</li>
+        </ul>
+        <p>Menurut teori, waktu kedua cara naik sebanding dengan jumlah pemain. Ini ditulis <strong>O(n)</strong>.</p>
+        <p><strong>Kasus terbaik dan terburuk.</strong> Untuk satu nilai n, faktorial selalu melakukan perkalian yang sama
+        banyak, apa pun isi datanya. Jadi kasus terbaik, rata-rata, dan terburuk sama-sama <strong>Θ(n)</strong>,
+        baik iteratif maupun rekursif. Bedanya hanya pada jumlah pemain:</p>
+        <ul>
+          <li>Kasus terbaik: skuad kurang dari 11 pemain. Hasilnya langsung 0 tanpa perkalian (<strong>Θ(1)</strong>).</li>
+          <li>n = 11: 11! / 0! butuh 10 perkalian.</li>
+          <li>Kasus terburuk yang diuji: n = 10.000, butuh 9.999 + 9.988 = 19.987 perkalian.
+          Versi rekursif memanggil dirinya sendiri sampai 10.000 kali bertumpuk, sehingga butuh memori stack paling banyak.</li>
+        </ul>
+        <p>Waktu di halaman ini diukur langsung di browser kamu memakai JavaScript, jadi angkanya bisa berbeda
+        dengan hasil uji Python di bagian bawah halaman.</p>
+      </div>
+    </details>
+
+    <div id="progres" class="progres" hidden>
+      <label for="bar-progres" id="teks-progres">Mengukur waktu hitung...</label>
+      <progress id="bar-progres" max="1" value="0"></progress>
+    </div>
+
+    <div id="pita"></div>
+    <div id="chip" class="chip-chip"></div>
+
+    <section class="panel-grafik" aria-labelledby="judul-grafik">
+      <h2 id="judul-grafik">Waktu hitung terhadap jumlah pemain</h2>
+      <div id="grafik" class="isi-grafik"></div>
+      <p id="catatan-stack" class="catatan-stack" hidden></p>
+    </section>
+
+    <div id="opsi-grafik" class="opsi-grafik" hidden>
+      <label class="centang"><input type="checkbox" id="acuan" checked> Tampilkan garis acuan O(n)</label>
+      <label class="centang"><input type="checkbox" id="berlipat"> Tampilan pola pertumbuhan</label>
+      <p class="catatan">Garis acuan: kenaikan waktu jika waktu naik tepat sebanding dengan jumlah pemain.
+      Tampilan pola pertumbuhan: jarak angka pada kedua sumbu menjadi berlipat (10, 100, 1000, ...);
+      garis yang lurus dan sejajar garis acuan berarti waktu naik sebanding dengan n.</p>
+    </div>
+
+    <section id="bagian-tabel" class="bagian-tabel" hidden>
+      <div class="baris-judul">
+        <h2 class="judul-bagian">Tabel waktu hitung</h2>
+        <button type="button" id="unduh" class="tombol-unduh">Unduh tabel (CSV)</button>
+      </div>
+      <p class="catatan">Setiap angka adalah waktu untuk satu kali hitung, dalam milidetik (1 ms = 1/1000 detik).
+      Perbandingan waktu di bawah 1 berarti cara iteratif lebih cepat.</p>
+      <div id="tabel"></div>
+    </section>
+
+    <details id="lipat-pemain" class="lipat" hidden>
+      <summary id="judul-pemain">Daftar pemain</summary>
+      <div class="isi-lipat" id="daftar-pemain"></div>
+    </details>
+  </div>
+</main>
+
+<section class="wadah-bawah" aria-labelledby="judul-python">
+  <details class="lipat">
+    <summary id="judul-python">Hasil uji Python sampai n = 10.000</summary>
+    <div class="isi-lipat">
+      <p>Diukur dengan <code>scripts/run_benchmark.py</code> (Python 3.10, <code>time.perf_counter</code>, median 5 putaran)
+      di laptop pengembang. Rekursi Python dijalankan di thread dengan stack 64 MB sehingga sanggup sampai n = 10.000.</p>
+      <div class="tombol-pilihan" data-pilihan="python">
+        <button type="button" data-nilai="scale" aria-pressed="true">Skala</button>
+        <button type="button" data-nilai="squad">FIFA</button>
+      </div>
+      <div class="panel-grafik statis"><div id="grafik-python" class="isi-grafik"></div></div>
+      <div id="tabel-python"></div>
+    </div>
+  </details>
+  <details class="lipat">
+    <summary>Lihat contoh data (20 pemain pertama)</summary>
+    <div class="isi-lipat" id="contoh-data"></div>
+  </details>
+</section>
+
+<noscript><p class="noscript">Halaman ini butuh JavaScript untuk menghitung dan mengukur waktu.</p></noscript>
+</body>
+</html>

@@ -120,14 +120,36 @@ agar rekursi sedalam 10.000 aman. `python scripts/run_benchmark.py --set scale` 
 
 Ringkasan hasil dan analisisnya ada di [`results/poster_content.md`](results/poster_content.md).
 
+## Versi web untuk shared hosting
+
+Streamlit butuh proses Python yang terus berjalan dan WebSocket, jadi tidak bisa dipasang di shared hosting.
+Folder `web/` berisi versi statis (HTML + CSS + JavaScript) dengan tampilan dan fitur yang sama:
+
+- Faktorial iteratif dan rekursif ditulis ulang di `web/js/algoritma.js` memakai BigInt, dengan logika yang
+  sama seperti `src/algorithms.py`. Running time diukur langsung di browser pengunjung (`performance.now`,
+  median 5 putaran; tiap putaran minimal 5 ms karena timer browser sengaja dibuat kasar).
+- Bila rekursi lebih dalam dari stack browser, waktunya ditandai "Stack habis" (bukti biaya ruang O(n) rekursi).
+  Di Chrome, rekursi sampai n = 10.000 berhasil.
+- Data skuad FIFA dan hasil uji Python ada di `web/data/fifa17.json`, dibuat oleh `python scripts/export_web.py`.
+
+Cara upload: salin isi folder `web/` (`index.html`, `css/`, `js/`, `data/`) ke `public_html` atau subfolder-nya
+lewat File Manager cPanel atau FTP. `web/tests/` dan `web/package.json` hanya untuk pengujian dan boleh tidak ikut.
+Membuka `index.html` langsung dari disk (`file://`) tidak bisa karena browser memblokir modul JavaScript;
+untuk mencoba di komputer sendiri jalankan `python -m http.server` di dalam folder `web/`.
+
+Tes JavaScript: `node --test web/tests/*.test.mjs` (Node 18+).
+
 ## Struktur
 
 ```
 app.py                  aplikasi Streamlit
+src/tampilan.py         CSS dan potongan HTML tampilan Streamlit
+web/                    versi statis untuk shared hosting (HTML, CSS, JS, data JSON)
 src/algorithms.py       faktorial iteratif & rekursif, P(n, 11)
 src/benchmark.py        pengukuran running time + grafik
 src/preprocess.py       cleaning dataset
 scripts/run_benchmark.py
+scripts/export_web.py   ekspor data + hasil benchmark ke web/data/
 scripts/inspect_raw.py  inspeksi file mentah
 data/processed/         dataset hasil cleaning
 results/                CSV benchmark, grafik PNG, konten poster

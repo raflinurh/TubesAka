@@ -106,3 +106,13 @@ def test_label_sumbu_x_tidak_bertumpuk_pada_skala_lebar():
     xs = [float(x) for x in re.findall(r'<text x="([\d.]+)" y="27\d" fill="#3d3d3d" font-size="12" text-anchor="middle">', html)]
     assert ">10000<" in html
     assert all(b - a >= 36 for a, b in zip(xs, xs[1:]))
+
+
+def test_sumbu_y_berlipat_label_ringkas_dan_tidak_rapat():
+    ns = [1, 10, 100, 1000, 10_000]
+    df = pd.DataFrame({"n": ns, "iterative_ms": [0.0003 * n ** 1.3 for n in ns],
+                       "recursive_ms": [0.0004 * n ** 1.3 for n in ns]})
+    html = grafik_balap(df, ("iterative", "recursive"), berlipat=True)
+    label = re.findall(r'text-anchor="end">([^<]+)<', html)
+    assert len(label) <= 9
+    assert not any(re.search(r",\d*0$", t) for t in label)

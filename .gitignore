@@ -9,3 +9,6 @@ node_modules/
 .vscode/
 Thumbs.db
 desktop.ini
+
+# bahan poster, tidak untuk repo publik
+results/poster_content.md

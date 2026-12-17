@@ -50,7 +50,7 @@ Yang bisa dilakukan di aplikasi:
 3. Lihat jumlah susunan lineup dan berapa lama waktu hitungnya.
 4. Bandingkan waktu hitung di banyak ukuran skuad sekaligus, atau pakai uji skala 1 sampai 10.000 pemain.
    Hasilnya tampil sebagai grafik dan tabel yang bisa diunduh sebagai CSV.
-5. Lihat hasil uji acuan dan contoh data pemain di bagian bawah halaman.
+5. Lihat hasil uji acuan ("Hasil uji Python") dan contoh data pemain di bagian bawah halaman.
 
 Pembagian kerja tiap bagian:
 
@@ -106,7 +106,7 @@ Jadi kasus terbaik, rata-rata, dan terburuk sama-sama **Θ(n)** untuk kedua cara
 ## Hasil uji acuan
 
 Angka di bawah diukur sekali di laptop pengembang lalu disimpan, sehingga tetap dan bisa dicek ulang.
-Angka yang sama tampil di bagian bawah aplikasi. Rasio di bawah 1 berarti iteratif lebih cepat.
+Angka yang sama tampil di bagian bawah aplikasi, pada bagian "Hasil uji Python sampai n = 10.000". Rasio di bawah 1 berarti iteratif lebih cepat.
 
 | Jumlah pemain (n) | Keterangan | Iteratif (ms) | Rekursif (ms) | Rasio iter/rek |
 |---:|---|---:|---:|---:|
@@ -130,3 +130,13 @@ Angka yang sama tampil di bagian bawah aplikasi. Rasio di bawah 1 berarti iterat
    sehingga satu perkalian makin mahal. Jumlah perkaliannya sendiri tetap naik sebanding dengan n.
 5. Rekursif punya batas memori stack. Bila stack browser habis pada n besar, aplikasi menandainya di tabel.
    Iteratif tidak punya batas ini.
+
+## Isi repo
+
+| Folder | Isi |
+|---|---|
+| `web/` | **Aplikasi utama**, yang dipasang di hosting |
+| `src/`, `scripts/` | Pendukung: pengolahan dataset, uji waktu acuan, dan pembuatan data untuk web |
+| `data/processed/` | Dataset FIFA17 yang sudah dibersihkan |
+| `results/` | Hasil uji waktu acuan (CSV dan grafik) serta bahan poster |
+| `tests/` | Pengujian kebenaran algoritma |

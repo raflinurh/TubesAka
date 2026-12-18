@@ -1,5 +1,5 @@
 // Grafik SVG waktu hitung vs n, bergaya merah-hitam dengan motor balap.
-// Versi JavaScript dari grafik_balap() di src/tampilan.py.
+// Grafik ini hanya ada di versi web.
 
 export const MERAH = "#e3001b", HITAM = "#0b0b0b", PUTIH = "#ffffff", ABU_TUA = "#3d3d3d";
 const ASAP = "#2a2f38", ABU_MOTOR = "#9a9a9a";

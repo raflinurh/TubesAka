@@ -1,5 +1,5 @@
 // Potongan HTML kecil: pita hasil, chip waktu, tabel waktu hitung, dan ekspor CSV.
-// Versi JavaScript dari bagian yang sama di src/tampilan.py.
+// Dipakai oleh app.js untuk menampilkan hasil perhitungan.
 import { escape, formatMs } from "./grafik.js?v=2";
 
 export const KOLOM_CSV = ["n", "iterative_ms", "recursive_ms", "ratio", "iterative_multiplications", "recursive_multiplications"];

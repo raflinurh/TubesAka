@@ -3,7 +3,7 @@
 Tugas Besar Analisis Kompleksitas Algoritma (AKA).
 
 **Anggota kelompok**
-- Rafli Nurhidayat -109082500152
+- Rafli Nurhidayat - 109082500152
 - Muhamad Rafi Alfiansyah - 109082500191
 - Fikri Luqman Muktabar - 109082500103
 

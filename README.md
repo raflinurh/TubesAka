@@ -137,6 +137,4 @@ Angka yang sama tampil di bagian bawah aplikasi, pada bagian "Hasil uji Python s
 |---|---|
 | `web/` | **Aplikasi utama**, yang dipasang di hosting |
 | `src/`, `scripts/` | Pendukung: pengolahan dataset, uji waktu acuan, dan pembuatan data untuk web |
-| `data/processed/` | Dataset FIFA17 yang sudah dibersihkan |
-| `results/` | Hasil uji waktu acuan (CSV dan grafik) |
 | `tests/` | Pengujian kebenaran algoritma |

@@ -10,5 +10,8 @@ node_modules/
 Thumbs.db
 desktop.ini
 
-# bahan poster, tidak untuk repo publik
-results/poster_content.md
+
+# data dan hasil uji disimpan lokal saja
+data/processed/
+results/
+requirements.txt
